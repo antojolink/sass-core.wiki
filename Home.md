@@ -1,84 +1,240 @@
-Propuesta de Proyecto Final: MenúDigital SaaS1. PresentaciónTítulo del Proyecto: MenúDigital SaaS - Plataforma Multi-Tenant de Menús Digitales para Restaurantes Locales.Descripción del proyecto:
-MenúDigital es una plataforma de Software as a Service (SaaS) diseñada para digitalizar la experiencia de consulta de menús en negocios gastronómicos medianos y pequeños (neverías, cafeterías, taquerías). El sistema utiliza una arquitectura multi-tenant (un solo núcleo de código que atiende a múltiples clientes) para ofrecer tiempos de carga ultrarrápidos mediante contenido estático. Permite a los dueños de los restaurantes administrar sus platillos, categorías y precios a través de un panel de control nativo, reflejando los cambios en tiempo real en una interfaz web móvil accesible mediante códigos QR físicos.2. Componentes y Métodos (CRUD)El sistema se compone de cuatro entidades principales orientadas al negocio. A continuación, se detallan sus componentes y los métodos que las operan:Diagrama de ClasesclassDiagram
+# Propuesta de Proyecto: Plataforma Multi-Tenant de Menús Digitales (SaaS)
+
+## Descripción del Proyecto
+El proyecto consiste en el desarrollo de una plataforma SaaS (Software as a Service) enfocada en la creación y alojamiento de menús digitales mediante códigos QR para negocios gastronómicos pequeños y medianos. El sistema utilizará una arquitectura *Multi-Tenant* y *Headless*, permitiendo que múltiples restaurantes administren su menú desde un panel centralizado, mientras que los comensales visualizan una interfaz de carga ultrarrápida optimizada para dispositivos móviles (Jamstack) sin necesidad de descargar aplicaciones.
+
+---
+
+## 1. Componentes y Métodos
+
+El sistema se compone de los siguientes módulos o entidades principales (Componentes):
+
+1. **Tenant (Restaurante):** Gestiona la identidad del negocio, configuración visual (tema, colores) y datos de contacto.
+2. **Categoría:** Agrupador lógico para clasificar los elementos del menú (ej. Bebidas, Postres, Platos Fuertes).
+3. **Producto (Platillo):** Entidad que almacena el nombre, descripción, precio, imagen y disponibilidad.
+4. **Usuario (Administrador):** Credenciales de acceso para el dueño del negocio al panel de control.
+
+### Diagrama de Clases (Métodos CRUD y Componentes)
+
+```mermaid
+classDiagram
     class Restaurante {
         +UUID id
         +String nombre
         +String slug
         +String tema_color
-        +Boolean activo
-        +crearRestaurante()
-        +obtenerRestaurantePorSlug()
-        +actualizarTema()
-        +eliminarRestaurante()
+        +String logo_url
+        +obtenerMenu()
+        +actualizarConfiguracion()
     }
+
+    class Usuario {
+        +UUID id
+        +String email
+        +String password_hash
+        +String rol
+        +login()
+        +logout()
+        +recuperarPassword()
+    }
+
     class Categoria {
         +UUID id
-        +UUID restaurante_id
         +String nombre
         +Int orden
         +crearCategoria()
-        +obtenerCategorias()
-        +actualizarOrden()
+        +editarCategoria()
         +eliminarCategoria()
+        +listarCategorias()
     }
-    class Platillo {
+
+    class Producto {
         +UUID id
-        +UUID categoria_id
         +String nombre
         +String descripcion
         +Float precio
-        +String imagen_url
         +Boolean disponible
-        +crearPlatillo()
-        +obtenerPlatillosPorCategoria()
-        +actualizarPrecio()
+        +String imagen_url
+        +crearProducto()
+        +editarProducto()
         +cambiarDisponibilidad()
-        +eliminarPlatillo()
-    }
-    class UsuarioAdmin {
-        +UUID id
-        +UUID restaurante_id
-        +String email
-        +String passwordHash
-        +String rol
-        +registrarUsuario()
-        +autenticarUsuario()
-        +actualizarPassword()
-        +eliminarUsuario()
+        +eliminarProducto()
     }
 
-    Restaurante "1" -- "*" Categoria : contiene
-    Restaurante "1" -- "*" UsuarioAdmin : gestionado por
-    Categoria "1" -- "*" Platillo : agrupa
+    Usuario "1" -- "1..*" Restaurante : administra >
+    Restaurante "1" -- "1..*" Categoria : tiene >
+    Categoria "1" -- "1..*" Producto : contiene >
 
-3. Stack TecnológicoEl proyecto será desarrollado utilizando tecnologías modernas y escalables:Frontend (App Cliente): Next.js (React), Tailwind CSS (para el manejo dinámico de estilos por plantilla).Backend / API (Panel Admin): Node.js con Express o NestJS.Base de Datos: PostgreSQL (alojado en Supabase para acelerar el desarrollo).Infraestructura en la Nube: Amazon Web Services (AWS).Contenedores: Docker y Docker Hub.Pruebas (Testing): Jest (Pruebas unitarias para la lógica de cálculo de precios y controladores).CI/CD: GitHub Actions.4. Recursos e Infraestructura (Deployment)Para el despliegue del proyecto se utilizará una arquitectura orientada a alta disponibilidad y bajo costo, ideal para el modelo multi-tenant.(Nota para la presentación en PDF: Se recomienda recrear este diagrama en draw.io o PowerPoint utilizando el paquete de [íconos oficiales de AWS](https://aws.amazon.com/architecture/icons/) para cumplir visualmente con la rúbrica).Diagrama de Infraestructura y Deploymentgraph TD
-    User([Comensal / Teléfono Móvil])
-    Admin([Dueño del Restaurante])
+```
+
+---
+
+## 2. Stack Tecnológico
+
+* **Frontend (Menús de Comensales):** Astro o Next.js para carga estática y máxima velocidad.
+* **Frontend (Panel de Administración):** React.js.
+* **Backend / Base de Datos:** Supabase (PostgreSQL) / Node.js.
+* **Almacenamiento de Imágenes:** Amazon S3 (o bucket compatible).
+* **Hosting / Infraestructura:** Vercel o AWS CloudFront.
+* **Contenedores:** Docker.
+* **CI/CD:** GitHub Actions.
+
+---
+
+## 3. Recursos e Infraestructura
+
+### Diagrama de Infraestructura
+
+```mermaid
+flowchart TD
+    Comensal(["📱 Celular del Comensal"])
+    Admin(["💻 PC del Restaurantero"])
     
-    subgraph AWS_Cloud [Nube de AWS]
-        DNS[Route 53<br/>DNS & Wildcard SSL]
-        CDN[CloudFront<br/>Global Edge Cache]
-        S3[S3 Bucket<br/>Static Web Hosting & Imágenes]
-        ECS[Amazon ECS / EC2<br/>Docker Container Runner]
+    subgraph Red ["Capa de Red / CDN"]
+        CF["🌐 CDN / Azure Front Door"]
     end
     
-    subgraph Third_Party [Servicios Externos]
-        DB[(PostgreSQL<br/>Supabase)]
-        DockerRegistry[Docker Hub<br/>Image Registry]
+    subgraph AppWeb ["Aplicación Web (Contenedores)"]
+        WebApp["⚡ Frontend Estático <br> Astro/Next.js"]
+        Dashboard["⚙️ Panel de Administración <br> React"]
+    end
+    
+    subgraph Datos ["Capa de Datos (Data Layer)"]
+        DB[("🗄️ Base de Datos <br> PostgreSQL")]
+        S3["📁 Object Storage <br> Bucket de Imágenes"]
     end
 
-    %% Flujo del comensal (Cliente)
-    User -->|Escanea QR / mimenu.app/local| DNS
-    DNS -->|Resuelve peticion| CDN
-    CDN -->|Obtiene estaticos (Caché)| S3
-    CDN -->|Petición de datos en vivo| ECS
+    Comensal -->|Escanea QR| CF
+    CF --> WebApp
+    WebApp -->|Consulta Datos Públicos| DB
+    WebApp -->|Carga Fotos| S3
     
-    %% Flujo del dueño (Admin)
-    Admin -->|Accede al panel / POST cambios| ECS
-    ECS -->|Lee/Escribe Datos| DB
-    ECS -->|Sube imágenes (WebP)| S3
-    
-    %% Flujo de Deployment
-    DockerRegistry -->|Pull Image| ECS
+    Admin -->|Inicia Sesión| Dashboard
+    Dashboard <-->|Operaciones CRUD| DB
+    Dashboard -->|Sube Fotos| S3
+```
 
-5. Pruebas Unitarias, Docker Hub y RamasDocker HubEl backend (Panel de Administración/API) será contenedorizado mediante un Dockerfile. Durante el proceso de integración continua, la imagen será compilada y subida al repositorio público/privado de Docker Hub. El servidor en la nube (AWS EC2 o ECS) descargará la imagen más reciente (docker pull) para su ejecución en producción.Pruebas UnitariasSe configurará Jest para ejecutar pruebas automatizadas en los métodos críticos del sistema:Validación de creación de slugs únicos para cada restaurante (ej. convertir "Taquería El Güero" a taqueria-el-guero).Cálculo de impuestos y totales (si aplica en el futuro).Validación de formato e integridad en la carga de platillos (precios positivos, nombres no vacíos).Estrategia de Ramas (Git)Se utilizará la convención GitHub Flow adaptada:main: Rama protegida. Contiene el código de producción. Despliega automáticamente al entorno en vivo.develop: Rama de integración para pruebas en el entorno de staging.feature/nombre-de-funcionalidad: Ramas efímeras creadas a partir de develop para desarrollar nuevos componentes (ej. feature/modulo-categorias).bugfix/nombre-del-error: Para correcciones de errores urgentes.6. Plan de Trabajo (Backlog para GitHub Project Board)Las siguientes tareas (Issues) conformarán el Backlog inicial en el tablero de GitHub (Kanban) con columnas: Todo, In Progress, Review, Done.Epic 1: Configuración de Base y Repositorio$$ $$ ISSUE-01: Inicializar repositorio web (Next.js) y backend (Node.js).$$ $$ ISSUE-02: Diseñar esquema de base de datos en PostgreSQL.$$ $$ ISSUE-03: Configurar Dockerfile para la API y probar compilación local.Epic 2: Desarrollo del Backend (CRUD)$$ $$ ISSUE-04: Crear endpoints CRUD para entidad Restaurante (Tenant).$$ $$ ISSUE-05: Crear endpoints CRUD para entidad Categoria.$$ $$ ISSUE-06: Crear endpoints CRUD para entidad Platillo.$$ $$ ISSUE-07: Implementar lógica de validación e inyección del TenantID en peticiones.$$ $$ ISSUE-08: Escribir pruebas unitarias (Jest) para controladores de platillos y restaurantes.Epic 3: Desarrollo del Frontend (Aplicación Cliente)$$ $$ ISSUE-09: Maquetar plantilla base de menú digital compatible con móviles.$$ $$ ISSUE-10: Implementar lógica de ruteo dinámico por subdominio/slug (ej. /[slug]/index).$$ $$ ISSUE-11: Conectar frontend con la API para consumo de datos del menú.Epic 4: Infraestructura y Deployment (CI/CD)$$ $$ ISSUE-12: Configurar subida de imagen de Docker a Docker Hub mediante GitHub Actions.$$ $$ ISSUE-13: Crear Bucket en AWS S3 y configurar distribución en CloudFront.$$ $$ ISSUE-14: Desplegar contenedor de backend y conectar a base de datos en producción.
+---
+
+## 4. Diagrama de Deployment (Despliegue)
+
+```mermaid
+ flowchart TD
+    Dev(["👨‍💻 Desarrollador"])
+
+    subgraph ControlVersiones ["Estrategia de Ramas (GitHub)"]
+        RamaFeature["🌿 Rama: feature/nueva-funcion"]
+        RamaMain["🌳 Rama: main (Producción)"]
+    end
+
+    subgraph Pipeline ["Pipeline CI/CD (GitHub Actions)"]
+        TestUnit["🧪 Ejecutar Pruebas Unitarias (Jest)"]
+        CheckTest{"¿Pasaron <br>las pruebas?"}
+        BuildCode["🛠️ Construir Código (Build)"]
+        BuildDocker["🐳 Crear Imagen Docker"]
+    end
+
+    subgraph Hub ["Registro (Docker Hub)"]
+        PushDocker["📤 Almacenar Imagen <br> (mimenu/app:latest)"]
+    end
+
+    subgraph Nube ["Entorno de Producción (AWS)"]
+        AppServer["🚀 Instancia Servidor (Contenedor)"]
+        StaticS3["🪣 AWS S3 (Archivos Estáticos Frontend)"]
+    end
+
+    %% Relaciones y Flujo
+    Dev -->|Desarrolla| RamaFeature
+    RamaFeature -->|Pull Request / Merge| RamaMain
+    
+    RamaMain -->|Trigger Automático| TestUnit
+    TestUnit --> CheckTest
+    
+    CheckTest -->|No| Fail(["❌ Detener Despliegue <br> (Notificar Error)"])
+    CheckTest -->|Sí| BuildCode
+    
+    BuildCode --> BuildDocker
+    BuildDocker --> PushDocker
+    
+    PushDocker -->|Actualizar Servicio| AppServer
+    BuildCode -->|Sincronizar Archivos| StaticS3
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Admin as Administrador / Dueño
+    participant Dashboard as Dashboard (React)
+    participant API as Base de Datos (Supabase)
+    participant S3 as Bucket (S3/CloudFront)
+    participant WebApp as Web App (Astro/Next.js)
+    actor Comensal as Comensal
+
+    Note over Admin, S3: Fase 1: Creación y Configuración del Tenant (Sin escribir código)
+    Admin->>Dashboard: 1. Registra el local (ej. "Tacos Pepe"), elige plantilla y colores
+    Dashboard->>API: 2. Crea registro del Tenant (slug: 'tacos-pepe')
+    API-->>Dashboard: Confirma creación
+    
+    Admin->>Dashboard: 3. Sube logotipo y fotos de platillos
+    Dashboard->>S3: 4. Sube archivos a la ruta /uploads/tacos-pepe/
+    S3-->>Dashboard: Devuelve URLs de las imágenes
+    
+    Admin->>Dashboard: 5. Registra categorías, platillos y precios
+    Dashboard->>API: 6. Guarda el menú en la base de datos
+    
+    Note over Admin, Comensal: ¡El menú ya está en vivo! No se requiere ningún "Build" o "Deploy" en el servidor.
+
+    Note over WebApp, Comensal: Fase 2: Consumo por parte del cliente final
+    Comensal->>WebApp: 7. Escanea el código QR (Entra a mimenu.app/tacos-pepe)
+    WebApp->>API: 8. Consulta la configuración y platillos usando el 'slug'
+    API-->>WebApp: 9. Retorna JSON (Colores, Plantilla, Productos)
+    WebApp->>S3: 10. Descarga imágenes cacheadas desde la CDN
+    WebApp-->>Comensal: 11. Renderiza el menú en el celular en milisegundos
+```
+---
+
+## 5. Pruebas Unitarias
+
+Se implementarán pruebas unitarias automatizadas utilizando **Jest** y **React Testing Library** para asegurar la fiabilidad de las reglas de negocio principales:
+
+* **Pruebas de Componentes Frontend:** Validar que los productos con bandera `disponible = false` no permitan agregar órdenes o muestren la etiqueta de "Agotado".
+* **Pruebas de Lógica de Negocio:** Validación de que el cálculo del panel de control guarde correctamente el precio con dos decimales y proteja las rutas administrativas de usuarios no autenticados.
+
+---
+
+## 6. Docker Hub
+
+La API/Backend y el panel administrativo estarán *dockerizados*.
+
+* El archivo `Dockerfile` definirá la imagen base de Node.js/Nginx, instalará dependencias e incluirá el código fuente.
+* Mediante el flujo de integración continua, cada versión estable generará una imagen que se subirá al repositorio de **Docker Hub**, etiquetada con su respectiva versión (ej. `v1.0.0` y `latest`), facilitando así la orquestación y el despliegue en cualquier proveedor de nube.
+
+---
+
+## 7. Estrategia de Ramas
+
+Se utilizará el modelo de trabajo basado en **GitHub Flow**:
+
+1. **`main`:** Es la rama principal. Todo código en `main` debe ser estable y estar listo para desplegarse a producción.
+2. **`feature/*`:** Ramas de funcionalidad (ej. `feature/crud-productos`, `feature/login`). Todo desarrollo nuevo se hará creando una rama a partir de `main`.
+3. **Pull Requests (PR):** Una vez terminada la funcionalidad, se crea un PR hacia `main`. Este PR debe pasar las pruebas de GitHub Actions antes de ser mezclado (*merged*).
+
+---
+
+## 8. Plan de Trabajo (GitHub Project Board / Backlog)
+
+El proyecto se gestionará mediante la herramienta Kanban (Board) nativa de GitHub Projects. A continuación, el backlog inicial a cargar como *Issues*:
+
+1. **Issue #1:** Configuración inicial del repositorio (Git, Dockerfile base y README).
+2. **Issue #2:** Diseño del modelo relacional en PostgreSQL (Restaurante, Categoria, Producto).
+3. **Issue #3:** Desarrollo de la API REST / Backend: Métodos CRUD para Categorías.
+4. **Issue #4:** Desarrollo de la API REST / Backend: Métodos CRUD para Productos.
+5. **Issue #5:** Implementación del sistema de Autenticación (Login/Logout del restaurante).
+6. **Issue #6:** Desarrollo de UI del Panel de Administración y ruteo protegido.
+7. **Issue #7:** Integración de la subida de fotos de productos al Bucket de almacenamiento.
+8. **Issue #8:** Desarrollo del Menú Público Móvil (Generación dinámica por Slug del tenant).
+9. **Issue #9:** Integración de un generador de código QR desde el panel administrativo.
+10. **Issue #10:** Configuración de flujos CI/CD en GitHub Actions y enlace a Docker Hub.
+11. **Issue #11:** Desarrollo y ejecución de Pruebas Unitarias.
+12. **Issue #12:** Configuración y Despliegue en la infraestructura en la nube.
+
