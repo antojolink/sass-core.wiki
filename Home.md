@@ -91,7 +91,7 @@ flowchart TD
     Admin(["💻 PC del Restaurantero"])
     
     subgraph Red ["Capa de Red / CDN"]
-        CF["🌐 CDN / Azure Front Door"]
+        CF["🌐 CDN / AWS CloudFront"]
     end
     
     subgraph AppWeb ["Aplicación Web (Contenedores)"]
