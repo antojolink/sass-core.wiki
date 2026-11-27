@@ -158,6 +158,12 @@ Recursos compartidos: bucket S3 para el estado de Terraform y rol IAM de GitHub 
 
 ### Diagrama de Infraestructura
 
+Diagrama con iconos de AWS en Lucid: [AntojoLink - Infraestructura AWS (Dev)](https://lucid.app/lucidchart/5c50f558-07af-49ca-bdbe-04da89f5cf73/view)
+
+IMAGEN_DIAGRAMA_AQUI
+
+Versión en texto (Mermaid):
+
 ```mermaid
 flowchart TD
     Comensal(["Celular del comensal"])
